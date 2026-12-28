@@ -1,0 +1,14 @@
+# the built binary
+/raw-material-group-buy-coordinator
+/groupbuy
+*.exe
+
+# the data file holds members' names, phones and tax numbers: never commit it
+*-data.json
+*-data.json.tmp-*
+*.csv
+
+# local scratch
+.tmp/
+.DS_Store
+*.swp

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Raw-Material Group-Buy Coordinator · Open MSME</title>
+<meta name="description" content="A free, offline tool for craft clusters in India and the Philippines: pool members' pledges for yarn, clay, beads or abaca until the supplier's wholesale tier is reached, then split the bill, tax and freight into a per-member share anyone can check.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Group-Buy Coordinator <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft clusters · India and the Philippines</p>
+    <h1>Raw-material group-buy coordinator</h1>
+    <p class="lede">One artisan buys yarn, clay, beads or abaca in small lots at the shop price. Twenty of them together would reach the wholesale price, but nobody can keep the pledges, the threshold and the split straight on a phone. This tool does that on your own computer, and shows every member how their share was worked out.</p>
+    <div class="who">
+      <span class="pill">Cluster leads and informal maker groups</span>
+      <span class="pill reg">CGST Act s.16 · CGST Rules r.46 · NIRC ss.110, 113 (RA 11976)</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <div class="featgrid">
+      <div class="feat"><h3>Pledges and the threshold</h3><p>Members pledge quantities in the buy's own unit. The tool adds up the pledges that still stand, says which of the supplier's price tiers the total reaches, how much more the next tier needs, and whose dropping out alone would lose the tier.</p></div>
+      <div class="feat"><h3>A share anyone can check</h3><p>Goods and tax split by quantity; freight by quantity or equally, as you choose. Every column is shown and adds up exactly to the bill, to the paisa or centavo.</p></div>
+      <div class="feat"><h3>Against the shop price</h3><p>Each member's share, before tax, against buying the same quantity at retail. A small pledge carrying an equal handling charge can cost more than the shop: the tool says so instead of showing a saving.</p></div>
+      <div class="feat"><h3>Who can claim the tax</h3><p>On a pooled invoice only the person named on it holds the invoice. The tool says, member by member, whether the GST or VAT in their share can be claimed, and prepares a request asking the supplier to bill registered members separately.</p></div>
+      <div class="feat"><h3>From quote to invoice</h3><p>Shares are stamped ESTIMATE until the supplier's invoice is entered. Placing the order freezes the quote and the pledges. A short delivery, or an invoice price that differs from the quote, is named with its value.</p></div>
+      <div class="feat"><h3>Pickup lists</h3><p>One list per pickup point with each member's quantity and amount, ticked off as goods are handed over. Download or print.</p></div>
+    </div>
+
+    <h2>A worked example (made up)</h2>
+    <p>Every name and figure here is invented to show the arithmetic. Do not copy the price or the tax rate: use your own supplier's quote, and check the current GST or VAT rate for your material.</p>
+    <p>A mill quotes cotton yarn at 380 rupees a kilo from 50 kg and 350 rupees a kilo from 100 kg, before tax. Retail is 450 a kilo. The group enters 5% as the tax rate, a freight bill of 1,200 rupees split by weight and a handling charge of 300 rupees split equally. Four members pledge 40, 35, 20.5 and 4.5 kg: 100 kg, so the whole order is priced at 350 a kilo.</p>
+<pre tabindex="0"><code>goods  100 kg x 350          = 35,000.00
+tax    35,000.00 x 5%        =  1,750.00
+                         share of     goods      tax   freight  handling      share
+Asha   40   kg  (40%)            14,000.00   700.00    480.00     75.00  15,255.00
+Bimla  35   kg  (35%)            12,250.00   612.50    420.00     75.00  13,357.50
+Chitra 20.5 kg  (20.5%)           7,175.00   358.75    246.00     75.00   7,854.75
+Devi    4.5 kg  (4.5%)            1,575.00    78.75     54.00     75.00   1,782.75
+total  100  kg                   35,000.00 1,750.00  1,200.00    300.00  38,250.00
+
+Devi, before tax: 1,575.00 + 54.00 + 75.00 = 1,704.00 against 4.5 x 450 = 2,025.00 at retail: saves 321.00</code></pre>
+    <p>If Devi withdraws, the total falls to 95.5 kg, below the 100 kg tier, and the whole order goes back to 380 a kilo. The pledges screen warns of exactly that before it happens.</p>
+    <p>When the yarn arrives, Asha takes only 36 kg. The tool re-splits the invoice by what each member received and says that 4 kg, about 1,400 rupees at the ordered price, is now being paid for by everyone: claim it from the mill, or record who took it.</p>
+
+    <h2>Tax invoices on a pooled order</h2>
+    <p>In India, input tax credit is taken by the registered person the supply is made to, who holds the tax invoice (Central Goods and Services Tax Act, 2017, s.16), and a tax invoice carries the recipient's name, address and GSTIN when the recipient is registered (CGST Rules, 2017, rule 46). In the Philippines, input VAT is supported by a VAT invoice showing the purchaser's name and TIN (National Internal Revenue Code ss.110 and 113 as amended by the Ease of Paying Taxes Act, RA 11976); since that Act the official receipt is no longer the document for claiming input VAT.</p>
+    <p>So on one invoice made out to the coordinator, the members cannot claim the tax in their shares. A registered member who wants to claim needs the supplier to bill their own quantity to their own GSTIN or TIN. The tool's invoice request is its own working layout for asking for that: it is not a prescribed form. The tool does not decide whether a registered coordinator who claims the pooled credit is then making a taxable supply to the members: it says to ask a tax adviser.</p>
+
+    <h2>Install and run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/raw-material-group-buy-coordinator
+cd raw-material-group-buy-coordinator
+go build -o groupbuy .
+./groupbuy -addr 127.0.0.1:8080 -data ./raw-material-group-buy-coordinator-data.json</code></pre>
+    <p>Open the address it prints. Everything is kept in the one data file; copy it to back up. Only the people who can read that file on your computer can see members' names, phone numbers and tax numbers.</p>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It does not look up any GST or VAT rate. The rate you type is yours, and the shares say so.</li>
+      <li>It does not send messages, contact the supplier, take payments or track who has paid.</li>
+      <li>It does not file returns or make anyone eligible for a credit.</li>
+      <li>It keeps data on one computer: there is no sync between devices.</li>
+    </ul>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Raw-Material Group-Buy Coordinator · part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> · MIT licence</span>
+    <span>Related: <a href="https://sreenivas-sadhu-prabhakara.github.io/craft-order-material-requirement-reorder/">Craft order material planner</a> · <a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-wage craft pricing</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

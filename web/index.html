@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Raw-Material Group-Buy Coordinator · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Group-Buy Coordinator <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your group-buys are stored"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Craft clusters · India and the Philippines</p>
+    <h1>Pool members' orders for yarn, clay, beads or abaca and split the bill fairly</h1>
+    <p class="lede">Open a group-buy with the supplier's price tiers, take each member's pledge, see whether the pooled quantity reaches the wholesale tier, and split the goods, the tax and the shared freight into a share every member can check line by line.</p>
+    <div class="who">
+      <span class="pill">Cluster leads and maker groups</span>
+      <span class="pill reg">CGST Act s.16 · CGST Rules r.46 · NIRC ss.110, 113 (RA 11976)</span>
+      <span class="pill">Runs on your machine, sends nothing</span>
+    </div>
+  </section>
+
+  <div class="siteline">
+    <div class="field">
+      <label for="buy-pick">Group-buy you are working on</label>
+      <select id="buy-pick"><option value="">No group-buy yet: open one below</option></select>
+    </div>
+  </div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="buys" aria-pressed="true">Group-buys</button>
+    <button type="button" data-tab="pledges" aria-pressed="false">Pledges and threshold</button>
+    <button type="button" data-tab="shares" aria-pressed="false">Shares</button>
+    <button type="button" data-tab="tax" aria-pressed="false">Tax invoices</button>
+    <button type="button" data-tab="order" aria-pressed="false">Order, delivery and pickup</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── buys ───────── -->
+  <section class="card panel" id="panel-buys">
+    <h2>Group-buys</h2>
+    <div id="buy-list"></div>
+    <p class="empty" id="buy-empty">No group-buy yet. Open one with the form below: the material, the unit it is sold in, and the supplier's quoted price tiers.</p>
+
+    <h3 class="sub" id="buy-form-title">Open a new group-buy</h3>
+    <form id="buy-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="b-market">Market</label>
+          <select id="b-market">
+            <option value="IN">India (₹, GST)</option>
+            <option value="PH">Philippines (₱, VAT)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-unit">Unit it is sold in <span class="hint">every quantity is in this unit</span></label>
+          <div class="inp"><input type="text" id="b-unit" placeholder="kg"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-material">Material</label>
+          <div class="inp"><input type="text" id="b-material" placeholder="Cotton yarn 2/40s, dyed"></div>
+        </div>
+        <div class="field">
+          <label for="b-supplier">Supplier</label>
+          <div class="inp"><input type="text" id="b-supplier" placeholder="Name of the mill or wholesaler"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-coord">Coordinator <span class="hint">who the pooled invoice is made out to</span></label>
+          <div class="inp"><input type="text" id="b-coord" placeholder="Your name or the group's name"></div>
+        </div>
+        <div class="field">
+          <label for="b-coordtax">Coordinator's GSTIN or TIN <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="b-coordtax" placeholder="15-character GSTIN, or TIN"></div>
+        </div>
+      </div>
+      <div class="field checkline">
+        <input type="checkbox" id="b-coordreg"><label for="b-coordreg">The coordinator is GST- or VAT-registered</label>
+      </div>
+
+      <fieldset class="tiers">
+        <legend>Supplier's price tiers <span class="hint">before tax, as quoted: from this quantity, every unit at this price</span></legend>
+        <div class="tierrow">
+          <div class="field"><label for="t-q0">From quantity</label><div class="inp"><input type="text" inputmode="decimal" id="t-q0" placeholder="50"></div></div>
+          <div class="field"><label for="t-p0">Price per unit</label><div class="inp"><input type="text" inputmode="decimal" id="t-p0" placeholder="380.00"></div></div>
+        </div>
+        <div class="tierrow">
+          <div class="field"><label for="t-q1">From quantity</label><div class="inp"><input type="text" inputmode="decimal" id="t-q1" placeholder="100"></div></div>
+          <div class="field"><label for="t-p1">Price per unit</label><div class="inp"><input type="text" inputmode="decimal" id="t-p1" placeholder="350.00"></div></div>
+        </div>
+        <div class="tierrow">
+          <div class="field"><label for="t-q2">From quantity</label><div class="inp"><input type="text" inputmode="decimal" id="t-q2"></div></div>
+          <div class="field"><label for="t-p2">Price per unit</label><div class="inp"><input type="text" inputmode="decimal" id="t-p2"></div></div>
+        </div>
+        <div class="tierrow">
+          <div class="field"><label for="t-q3">From quantity</label><div class="inp"><input type="text" inputmode="decimal" id="t-q3"></div></div>
+          <div class="field"><label for="t-p3">Price per unit</label><div class="inp"><input type="text" inputmode="decimal" id="t-p3"></div></div>
+        </div>
+      </fieldset>
+
+      <div class="row2">
+        <div class="field">
+          <label for="b-retail">Retail price per unit <span class="hint">before tax; optional, used to show each member's saving</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="b-retail" placeholder="450.00"></div>
+        </div>
+        <div class="field">
+          <label for="b-tax">GST or VAT rate on this material, % <span class="hint warnhint">your figure: check current rules</span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="b-tax" placeholder="leave empty if you do not know"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="b-by">Pledges close on <span class="hint">optional</span></label>
+          <div class="inp"><input type="date" id="b-by"></div>
+        </div>
+        <div class="field">
+          <label for="b-pickups">Pickup points <span class="hint">one per line</span></label>
+          <textarea id="b-pickups" rows="3" placeholder="Community hall, Ward 4"></textarea>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="buy-save">Open this group-buy</button>
+        <button class="btn ghost" type="button" id="buy-new" hidden>Open a different one instead</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ───────── pledges ───────── -->
+  <section class="card panel" id="panel-pledges" hidden>
+    <h2>Pledges and the wholesale threshold</h2>
+    <div id="threshold"></div>
+    <ul class="warnings" id="pledge-warnings"></ul>
+
+    <h3 class="sub" id="pledge-form-title">Add a pledge</h3>
+    <form id="pledge-form" autocomplete="off">
+      <div class="row2">
+        <div class="field">
+          <label for="p-member">Member</label>
+          <div class="inp"><input type="text" id="p-member" placeholder="Full name, as the group knows them"></div>
+        </div>
+        <div class="field">
+          <label for="p-qty">Quantity <span class="hint" id="p-unit"></span></label>
+          <div class="inp"><input type="text" inputmode="decimal" id="p-qty" placeholder="12.5"></div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-contact">Phone or contact <span class="hint">optional; used to spot one member typed two ways</span></label>
+          <div class="inp"><input type="text" id="p-contact"></div>
+        </div>
+        <div class="field">
+          <label for="p-pickup">Pickup point</label>
+          <select id="p-pickup"><option value="">No pickup points on this buy</option></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="p-taxid">Member's GSTIN or TIN <span class="hint">optional</span></label>
+          <div class="inp"><input type="text" id="p-taxid"></div>
+        </div>
+        <div class="field">
+          <div class="checkline"><input type="checkbox" id="p-reg"><label for="p-reg">GST- or VAT-registered</label></div>
+          <div class="checkline"><input type="checkbox" id="p-own"><label for="p-own">Wants the supplier's invoice in their own name</label></div>
+        </div>
+      </div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit" id="pledge-save">Add this pledge</button>
+        <button class="btn ghost" type="button" id="pledge-cancel" hidden>Stop editing</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Pledges</h3>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Pledges">
+      <table class="breakdown stack" id="pledge-table">
+        <thead><tr><th>Member</th><th class="num">Quantity</th><th>Pickup</th><th>Tax status</th><th>Pledged</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="pledge-empty">No pledges yet.</p>
+  </section>
+
+  <!-- ───────── shares ───────── -->
+  <section class="card panel" id="panel-shares" hidden>
+    <h2 id="share-title">Each member's share</h2>
+    <p class="stamp" id="share-stamp"></p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Shares">
+      <table class="breakdown stack" id="share-table">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="warnings" id="share-warnings"></ul>
+    <p class="note" id="share-rule">Shares appear once the pledged total reaches one of the supplier's price tiers. Each share is the member's part of the goods, the tax and every shared cost, and the columns add up exactly to the totals.</p>
+    <div class="btnrow">
+      <a class="btn ghost" id="share-csv" href="#">Download the shares</a>
+      <button class="btn ghost" type="button" data-print>Print the shares</button>
+    </div>
+  </section>
+
+  <!-- ───────── tax ───────── -->
+  <section class="card panel" id="panel-tax" hidden>
+    <h2>Tax invoices and who can claim the tax</h2>
+    <p class="hint">Tax on goods can be claimed back only by a registered buyer who holds an invoice made out to them. On one pooled invoice, that is the person named on it: nobody else. Each note below says which rule it rests on. Nothing here makes anyone eligible for a credit: the other conditions of the law still apply.</p>
+    <div id="credit"></div>
+
+    <h3 class="sub">Invoice request for the supplier</h3>
+    <p class="note" id="inv-note">This is this tool's own working layout for asking the supplier how to bill, not a prescribed form.</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="Invoice request">
+      <table class="breakdown stack" id="inv-table">
+        <thead><tr><th>Bill to</th><th id="inv-idhead">GSTIN or TIN</th><th class="num">Quantity</th><th class="num">Unit price</th><th class="num">Goods value</th><th>Tax</th><th>Members</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="btnrow">
+      <a class="btn ghost" id="inv-csv" href="#">Download the invoice request</a>
+      <button class="btn ghost" type="button" data-print>Print it</button>
+    </div>
+  </section>
+
+  <!-- ───────── order ───────── -->
+  <section class="card panel" id="panel-order" hidden>
+    <h2>Order, delivery and pickup</h2>
+    <div id="order-status"></div>
+
+    <h3 class="sub">Shared costs <span class="hint">freight, loading, a hired van: as paid, tax included</span></h3>
+    <form id="cost-form" autocomplete="off">
+      <div id="cost-rows"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="cost-add">Add a cost line</button>
+        <button class="btn primary" type="submit" id="cost-save">Save shared costs</button>
+      </div>
+    </form>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="order-place">Place the order</button>
+      <button class="btn ghost" type="button" id="buy-cancel">Cancel this group-buy</button>
+    </div>
+
+    <div id="delivery-block" hidden>
+      <h3 class="sub">The supplier's invoice and what each member received</h3>
+      <p class="hint">If the supplier billed some members separately, add up all its invoices for this buy. A member's received quantity left empty is counted at the pledged quantity, and the tool says so.</p>
+      <form id="delivery-form" autocomplete="off">
+        <div class="row2">
+          <div class="field"><label for="d-ref">Invoice number(s)</label><div class="inp"><input type="text" id="d-ref"></div></div>
+          <div class="field"><label for="d-qty">Quantity invoiced <span class="hint" id="d-unit"></span></label><div class="inp"><input type="text" inputmode="decimal" id="d-qty"></div></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label for="d-goods">Goods value before tax</label><div class="inp"><input type="text" inputmode="decimal" id="d-goods"></div></div>
+          <div class="field"><label for="d-tax">Tax on the invoice <span class="hint">0 if none</span></label><div class="inp"><input type="text" inputmode="decimal" id="d-tax"></div></div>
+        </div>
+        <div id="received-rows"></div>
+        <div class="btnrow">
+          <button class="btn primary" type="submit" id="delivery-save">Save the invoice and deliveries</button>
+          <button class="btn ghost" type="button" id="buy-close">Close the buy: make the shares final</button>
+        </div>
+      </form>
+    </div>
+
+    <h3 class="sub">Pickup lists</h3>
+    <div id="pickups"></div>
+    <div class="btnrow">
+      <a class="btn ghost" id="pick-csv" href="#">Download the pickup lists</a>
+      <button class="btn ghost" type="button" data-print>Print them</button>
+    </div>
+  </section>
+
+  <p class="note">This tool works out shares from the figures you type. It does not look up any tax rate, does not contact the supplier or any member, and does not file anything. Everything stays in the data file on this machine.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Raw-Material Group-Buy Coordinator · part of <a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">Open MSME</a> · MIT licence</span>
+    <span>Local only: no account, no tracking, no network calls</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
