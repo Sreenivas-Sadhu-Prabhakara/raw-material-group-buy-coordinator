@@ -222,8 +222,8 @@
     api("POST", "api/buy", body).then(function (v) {
       current = v.buy.id;
       return loadState().then(function () {
+        if (creating) show("pledges"); // show() clears the message, so switch first
         flash(creating ? "Group-buy opened. Add the members' pledges next." : "Changes saved.", "ok");
-        if (creating) show("pledges");
       });
     }).catch(fail);
   });
