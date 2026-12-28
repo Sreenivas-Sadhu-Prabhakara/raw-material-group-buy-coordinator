@@ -140,3 +140,34 @@ func TestFailedSaveChangesNothing(t *testing.T) {
 		t.Fatalf("an unsaved change stayed in memory: %d", count())
 	}
 }
+
+// A version-1 file holding what the interface would never have saved must be
+// refused at start-up: a buy with no price tiers crashed Place the order, and
+// a negative pledge or an unknown market would be split as if it were real.
+func TestImpossibleBuyInDataFileIsRefused(t *testing.T) {
+	buy := func(market, tiers, pledges string) string {
+		return `{"version":1,"nextId":3,"buys":[{"id":"gb1","market":"` + market + `","material":"m","unit":"kg","coordinator":"c","status":"open","quote":{"tiers":` + tiers + `},"pledges":` + pledges + `}]}`
+	}
+	tier := `[{"minQty":1000,"unitPrice":100}]`
+	for name, body := range map[string]string{
+		"no tiers":        buy("IN", `[]`, `[]`),
+		"unknown market":  buy("XX", tier, `[]`),
+		"negative pledge": buy("IN", tier, `[{"id":"p2","member":"A","qty":-5000}]`),
+		"zero price tier": buy("IN", `[{"minQty":1000,"unitPrice":0}]`, `[]`),
+	} {
+		path := filepath.Join(t.TempDir(), "data.json")
+		if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := OpenStore(path); err == nil {
+			t.Errorf("%s: data file opened", name)
+		}
+	}
+	path := filepath.Join(t.TempDir(), "data.json")
+	if err := os.WriteFile(path, []byte(buy("IN", tier, `[{"id":"p2","member":"A","qty":5000}]`)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := OpenStore(path); err != nil {
+		t.Fatalf("a sound file was refused: %v", err)
+	}
+}

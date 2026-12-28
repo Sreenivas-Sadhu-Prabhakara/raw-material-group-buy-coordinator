@@ -465,3 +465,42 @@ func TestCSVExports(t *testing.T) {
 		t.Fatalf("pickups csv: %v\n%s", err, buf.String())
 	}
 }
+
+// All-units tiers have a cliff: just below a tier, ordering up to the tier
+// can cost less in total. 44.5 kg at 210 is 9,345.00; 50 kg at 180 is
+// 9,000.00. The threshold must say so, not only "5.5 kg more".
+func TestNextTierCheaperInTotalIsSaid(t *testing.T) {
+	r := New()
+	b := mustBuy(t, r, BuyInput{Market: "IN", Material: "Glaze", Unit: "kg", Coordinator: "Ravi",
+		Tiers: []TierInput{{MinQty: "25", UnitPrice: "210"}, {MinQty: "50", UnitPrice: "180"}}})
+	pledge(t, r, b.ID, "Meena", "20")
+	pledge(t, r, b.ID, "Farida", "24.5")
+	th := view(t, r, b.ID).Threshold
+	if !strings.Contains(th.Next, "5.5 kg more") || !strings.Contains(th.Next, "₹9,000.00") || !strings.Contains(th.Next, "₹9,345.00") {
+		t.Fatalf("next tier line: %q", th.Next)
+	}
+	// Far below the next tier, topping up costs more: no such sentence.
+	r2 := New()
+	b2 := mustBuy(t, r2, BuyInput{Market: "IN", Material: "Glaze", Unit: "kg", Coordinator: "Ravi",
+		Tiers: []TierInput{{MinQty: "25", UnitPrice: "210"}, {MinQty: "50", UnitPrice: "180"}}})
+	pledge(t, r2, b2.ID, "Meena", "30")
+	if th := view(t, r2, b2.ID).Threshold; strings.Contains(th.Next, "less") || strings.Contains(th.Next, "no more") {
+		t.Fatalf("claimed a cheaper top-up at 30 kg: %q", th.Next)
+	}
+}
+
+// "A. Rao" and "Asha Rao" with no contact given are probably one member
+// counted twice (trap 20): the tool must name them beside the total.
+func TestInitialAndFullNameAreFlagged(t *testing.T) {
+	r, id := yarn(t)
+	pledge(t, r, id, "Asha Rao", "1")
+	pledge(t, r, id, "A. Rao", "1")
+	pledge(t, r, id, "Ravi Rao", "1") // same surname, different initial: not flagged
+	v := view(t, r, id)
+	if !hasWarning(v, "Asha Rao and A. Rao") {
+		t.Fatalf("look-alike names not flagged: %v", v.Warnings)
+	}
+	if hasWarning(v, "Ravi Rao") {
+		t.Fatalf("different initials flagged: %v", v.Warnings)
+	}
+}

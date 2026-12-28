@@ -220,6 +220,15 @@ func threshold(b Buy) Threshold {
 		next := b.Quote.Tiers[at+1]
 		t.Next = fmt.Sprintf("The next tier, %s per %s, starts at %s %s: %s %s more.",
 			Format(m, next.UnitPrice), u, FormatQty(next.MinQty), u, FormatQty(next.MinQty-t.Total), u)
+		// All-units cliff: the larger order can cost less in total than the one pledged.
+		if now, up := Times(t.Total, tier.UnitPrice), Times(next.MinQty, next.UnitPrice); up <= now {
+			word := "less than"
+			if up == now {
+				word = "the same as"
+			}
+			t.Next += fmt.Sprintf(" Ordering %s %s at that tier would cost %s before tax, %s the %s that the %s pledged costs now.",
+				FormatQty(next.MinQty), u, Format(m, up), word, Format(m, now), t.TotalText)
+		}
 	}
 	for _, p := range b.Active() {
 		if t.Total-p.Qty < tier.MinQty {
@@ -245,7 +254,43 @@ func lookalikes(b Buy) []string {
 		}
 		seen[key] = p.Member
 	}
+	active := b.Active()
+	for i, a := range active {
+		for _, o := range active[i+1:] {
+			sameContact := NormaliseName(a.Contact) != "" && NormaliseName(a.Contact) == NormaliseName(o.Contact)
+			if !sameContact && namesAlike(a.Member, o.Member) {
+				out = append(out, fmt.Sprintf("%s and %s may be one member typed two ways (an initial, or a name with and without the surname). If so, the total counts them twice: withdraw one.", a.Member, o.Member))
+			}
+		}
+	}
 	return out
+}
+
+// namesAlike catches the look-alikes NormaliseName cannot: "A. Rao" and
+// "Asha Rao" (same last word, one first word an initial of the other), and
+// "Asha" and "Asha Rao" (one name is the other's first word alone).
+func namesAlike(a, b string) bool {
+	split := func(s string) [][]rune {
+		var out [][]rune
+		for _, w := range strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
+			return !((r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r > 127)
+		}) {
+			out = append(out, []rune(w))
+		}
+		return out
+	}
+	wa, wb := split(a), split(b)
+	if len(wa) == 0 || len(wb) == 0 {
+		return false
+	}
+	if len(wa) == 1 || len(wb) == 1 {
+		return len(wa) != len(wb) && string(wa[0]) == string(wb[0])
+	}
+	if string(wa[len(wa)-1]) != string(wb[len(wb)-1]) {
+		return false
+	}
+	fa, fb := wa[0], wb[0]
+	return string(fa) == string(fb) || ((len(fa) == 1 || len(fb) == 1) && fa[0] == fb[0])
 }
 
 func deliveryWarnings(b Buy, got Milli) []string {

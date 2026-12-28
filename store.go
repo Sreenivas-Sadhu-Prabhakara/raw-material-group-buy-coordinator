@@ -55,6 +55,9 @@ func OpenStore(path string) (*Store, error) {
 		// "{}" or another tool's file parses, but opening it as an empty register would hide the loss.
 		return nil, fmt.Errorf("the data file %s is not a version-1 group-buy file: restore your backup copy, or point -data at a new file", absolute)
 	}
+	if err := checkLoaded(loaded); err != nil {
+		return nil, fmt.Errorf("the data file %s %v: restore your backup copy, or point -data at a new file", absolute, err)
+	}
 	loaded.Normalise()
 	s.register = loaded
 	return s, nil
@@ -136,6 +139,31 @@ func (s *Store) save(register *groupbuy.Register) error {
 	}
 	if err := os.Rename(tmpName, s.path); err != nil {
 		return fmt.Errorf("could not replace %s: %w", s.path, err)
+	}
+	return nil
+}
+
+// checkLoaded refuses a buy the interface could never have saved: with no
+// price tier, Place the order crashed; a negative pledge or an unknown market
+// would be split as if it were real.
+func checkLoaded(r *groupbuy.Register) error {
+	for _, b := range r.Buys {
+		if _, err := groupbuy.ParseMarket(string(b.Market)); err != nil {
+			return fmt.Errorf("has group-buy %s with %v", b.ID, err)
+		}
+		if len(b.Quote.Tiers) == 0 {
+			return fmt.Errorf("has group-buy %s with no price tier", b.ID)
+		}
+		for _, t := range b.Quote.Tiers {
+			if t.MinQty <= 0 || t.UnitPrice <= 0 {
+				return fmt.Errorf("has group-buy %s with a price tier of zero or less", b.ID)
+			}
+		}
+		for _, p := range b.Pledges {
+			if p.Qty <= 0 || (p.Received != nil && *p.Received < 0) {
+				return fmt.Errorf("has group-buy %s with a pledge of zero or less (%s)", b.ID, p.Member)
+			}
+		}
 	}
 	return nil
 }
